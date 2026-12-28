@@ -1,0 +1,84 @@
+cabal-version:      2.4
+name:               drat-tools
+version:            0.3.0.0
+synopsis:           Checkers for DRAT refutations and a fuzzer for DRAT checkers
+description:
+  A tuned forward DRAT checker with two watched literals, a DRAT checker extracted from a Rocq proof, and a fuzzer
+  that compares DRAT checkers on mutated proofs of random formulas. See README.md.
+license:            MIT
+license-file:       LICENSE
+author:             Tobias Philipp, Walter Forkel and Elias Werner
+maintainer:         Tobias Philipp
+copyright:          2016-2017 Tobias Philipp, Walter Forkel and Elias Werner
+category:           Logic
+build-type:         Simple
+extra-doc-files:    README.md
+extra-source-files: data/drat/*.cnf
+                    data/drat/*.drat
+                    rocq/Extract.v
+                    rocq/DRATChecker.v
+                    rocq/extract.sh
+                    fuzzer/fuzzer.conf
+
+common warnings
+  ghc-options:      -Wall -Wcompat
+  default-language: Haskell2010
+
+library
+  import:           warnings
+  hs-source-dirs:   src
+  exposed-modules:  SAT.Dimacs
+                    SAT.CommandLine
+                    DRAT.Checker
+                    DRAT.Verified
+                    DRAT.Verified.Extracted
+                    Fuzz.Mutation
+                    Fuzz.Generator
+                    Fuzz.Config
+                    Fuzz.Process
+                    Fuzz.Campaign
+  build-depends:    base >= 4.18 && < 5
+                  , bytestring >= 0.11 && < 0.13
+                  , containers >= 0.6.0.1 && < 0.9
+                  , directory >= 1.3 && < 1.4
+                  , filepath >= 1.4 && < 1.6
+                  , primitive >= 0.7 && < 0.10
+                  , process >= 1.6 && < 1.7
+                  , random >= 1.2 && < 1.4
+                  , vector >= 0.12 && < 0.14
+  ghc-options:      -O2
+
+executable drat-checker
+  import:           warnings
+  hs-source-dirs:   app/drat-checker
+  main-is:          Main.hs
+  build-depends:    base, drat-tools
+  ghc-options:      -O2 -rtsopts
+
+executable drat-verified
+  import:           warnings
+  hs-source-dirs:   app/drat-verified
+  main-is:          Main.hs
+  build-depends:    base, drat-tools
+  ghc-options:      -O2 -rtsopts
+
+executable drat-fuzzer
+  import:           warnings
+  hs-source-dirs:   app/drat-fuzzer
+  main-is:          Main.hs
+  build-depends:    base, containers, directory, filepath, drat-tools
+  ghc-options:      -O2 -threaded
+
+test-suite drat-tools-test
+  import:           warnings
+  type:             exitcode-stdio-1.0
+  hs-source-dirs:   test
+  main-is:          Spec.hs
+  other-modules:    DRATSpec
+                    FuzzSpec
+  build-depends:    base
+                  , bytestring
+                  , drat-tools
+                  , HUnit >= 1.6 && < 1.7
+                  , QuickCheck >= 2.14 && < 2.17
+                  , random
